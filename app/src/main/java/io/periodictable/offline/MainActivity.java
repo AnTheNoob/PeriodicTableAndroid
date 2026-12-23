@@ -1,8 +1,6 @@
 package io.periodictable.offline;
 
 import android.app.Activity;
-import android.content.ActivityNotFoundException;
-import android.content.Intent;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
@@ -100,6 +98,10 @@ public final class MainActivity extends Activity {
         settings.setSupportMultipleWindows(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
         settings.setBlockNetworkLoads(true);
+        settings.setBlockNetworkImage(true);
+        settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
+        settings.setDatabaseEnabled(false);
+        settings.setGeolocationEnabled(false);
         view.setWebViewClient(new AppWebViewClient());
         view.addJavascriptInterface(new DrawerLockBridge(), "NativeDrawerLock");
         return view;
@@ -230,10 +232,6 @@ public final class MainActivity extends Activity {
             return true;
         }
         if ("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme)) {
-            try {
-                startActivity(new Intent(Intent.ACTION_VIEW, uri));
-            } catch (ActivityNotFoundException ignored) {
-            }
             return true;
         }
         return !"about".equalsIgnoreCase(scheme) && !"data".equalsIgnoreCase(scheme);

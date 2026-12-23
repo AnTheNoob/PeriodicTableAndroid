@@ -29,8 +29,66 @@ html.drawer-open,html.drawer-open body{overflow:hidden!important;overscroll-beha
 
 #sidebar:not(.collapsed){touch-action:none!important}
 
-/* Navigation menu toggle (burger): smooth animated open/close, fully offline (no external deps). */
-@media all and (max-width:768px){
-  nav>ul{display:block!important;max-height:0;opacity:0;overflow:hidden;grid-row-start:2;grid-column:1/6;margin:0;padding:0;pointer-events:none;transition:max-height .3s ease,opacity .25s ease}
-  nav.nav-open>ul{max-height:100vh;opacity:1;overflow-y:auto;pointer-events:auto}
+.nav-menu-backdrop {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  nav {
+    z-index: 5;
+  }
+
+  nav > ul {
+    display: block !important;
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    grid-row-start: 2;
+    grid-column: 1 / -1;
+    margin: 0;
+    padding: 0;
+    pointer-events: none;
+    transform: translateY(-10px);
+    transform-origin: top center;
+    transition:
+      max-height 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.26s ease,
+      transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  nav.nav-open > ul {
+    opacity: 1;
+    overflow-x: hidden;
+    overflow-y: auto;
+    pointer-events: auto;
+    transform: translateY(0);
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .nav-menu-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 4;
+    background: rgba(0, 0, 0, 0.32);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.26s ease;
+  }
+
+  .nav-menu-backdrop.is-visible,
+  .nav-menu-backdrop.is-closing {
+    pointer-events: auto;
+  }
+
+  .nav-menu-backdrop.is-visible {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  nav > ul,
+  .nav-menu-backdrop {
+    transition: none !important;
+  }
 }
