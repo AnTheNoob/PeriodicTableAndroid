@@ -28,3 +28,9 @@ html.drawer-open,html.drawer-open body{overflow:hidden!important;overscroll-beha
 .search-toggle .search-icon{color:#fff!important;stroke:#fff!important;stroke-width:1.5!important;width:1.75em!important;height:1.75em!important;opacity:1!important}
 
 #sidebar:not(.collapsed){touch-action:none!important}
+
+/* Navigation menu toggle (burger): smooth animated open/close, fully offline (no external deps). */
+@media all and (max-width:768px){
+  nav>ul{display:block!important;max-height:0;opacity:0;overflow:hidden;grid-row-start:2;grid-column:1/6;margin:0;padding:0;pointer-events:none;transition:max-height .3s ease,opacity .25s ease}
+  nav.nav-open>ul{max-height:100vh;opacity:1;overflow-y:auto;pointer-events:auto}
+}
