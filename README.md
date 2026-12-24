@@ -13,8 +13,8 @@ Download **Periodic-Table-1.0.0.apk** from the [latest GitHub Release](https://g
 - Flame test colours and other reference tables
 - Chemistry calculators and equation balancer
 - Search, comparison, display themes, and language settings
-- External reference links open in the device browser
-- Most page content and assets are bundled for offline use
+- Bundled pages, images, fonts, scripts, and styles work fully offline
+- Network loads stay blocked inside the app WebView
 
 ## Copyright
 
