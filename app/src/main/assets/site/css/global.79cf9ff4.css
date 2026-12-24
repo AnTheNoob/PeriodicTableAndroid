@@ -33,9 +33,23 @@ html.drawer-open,html.drawer-open body{overflow:hidden!important;overscroll-beha
   display: none;
 }
 
+html.nav-menu-open,
+html.nav-menu-open body {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+
 @media (max-width: 768px) {
   nav {
     z-index: 5;
+  }
+
+  nav.nav-fixed {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    width: 100%;
   }
 
   nav > ul {
@@ -50,6 +64,7 @@ html.drawer-open,html.drawer-open body{overflow:hidden!important;overscroll-beha
     pointer-events: none;
     transform: translateY(-10px);
     transform-origin: top center;
+    overscroll-behavior: contain;
     transition:
       max-height 0.34s cubic-bezier(0.22, 1, 0.36, 1),
       opacity 0.26s ease,
@@ -63,6 +78,29 @@ html.drawer-open,html.drawer-open body{overflow:hidden!important;overscroll-beha
     pointer-events: auto;
     transform: translateY(0);
     -webkit-overflow-scrolling: touch;
+  }
+
+  nav > ul > li > ul {
+    display: block !important;
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(-8px);
+    transform-origin: top center;
+    transition:
+      max-height 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.26s ease,
+      transform 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0.34s;
+  }
+
+  nav > ul > li > input[id^="drop-"]:checked + ul {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0);
   }
 
   .nav-menu-backdrop {
@@ -88,6 +126,7 @@ html.drawer-open,html.drawer-open body{overflow:hidden!important;overscroll-beha
 
 @media (prefers-reduced-motion: reduce) {
   nav > ul,
+  nav > ul > li > ul,
   .nav-menu-backdrop {
     transition: none !important;
   }
