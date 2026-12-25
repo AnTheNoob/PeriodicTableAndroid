@@ -7,11 +7,14 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Message;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.ViewConfiguration;
+import android.webkit.DownloadListener;
+import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -34,6 +37,19 @@ public final class MainActivity extends Activity {
     private static final String LOCAL_HOST = "appassets.androidplatform.net";
     private static final String HOME_URL = "https://appassets.androidplatform.net/assets/site/index.html";
     private static final String NOT_FOUND_URL = "https://appassets.androidplatform.net/assets/site/404.html";
+
+    private static final String EXTERNAL_LINK_SCRIPT =
+            "(function(){"
+                    + "if(window.__ptaExternalLinks)return;"
+                    + "window.__ptaExternalLinks=true;"
+                    + "document.addEventListener('click',function(e){"
+                    + "var link=e.target&&e.target.closest?e.target.closest('a[target=\"_blank\"]'):null;"
+                    + "if(!link||!link.href)return;"
+                    + "e.preventDefault();"
+                    + "e.stopPropagation();"
+                    + "if(window.NativeImagePreview)NativeImagePreview.openExternal(link.href);"
+                    + "},true);"
+                    + "})();";
 
     private FrameLayout root;
     private DrawerAwareWebView webView;
@@ -97,14 +113,20 @@ public final class MainActivity extends Activity {
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
-        settings.setJavaScriptCanOpenWindowsAutomatically(false);
-        settings.setSupportMultipleWindows(false);
+        settings.setJavaScriptCanOpenWindowsAutomatically(true);
+        settings.setSupportMultipleWindows(true);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        settings.setBlockNetworkLoads(true);
+        settings.setBlockNetworkImage(true);
         settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
         settings.setDatabaseEnabled(false);
         settings.setGeolocationEnabled(false);
         view.setWebViewClient(new AppWebViewClient());
+        view.setWebChromeClient(new AppChromeClient());
+        view.setDownloadListener(new IgnoreDownloadListener());
+        view.setOnLongClickListener(v -> consumeImageLongPress(view));
         view.addJavascriptInterface(new DrawerLockBridge(), "NativeDrawerLock");
+        view.addJavascriptInterface(new ImagePreviewBridge(), "NativeImagePreview");
         return view;
     }
 
@@ -173,7 +195,54 @@ public final class MainActivity extends Activity {
         }
     }
 
+    private final class ImagePreviewBridge {
+        @JavascriptInterface
+        public void openExternal(String url) {
+            if (url == null || url.isEmpty()) {
+                return;
+            }
+            runOnUiThread(() -> {
+                DrawerAwareWebView current = webView;
+                if (current != null) {
+                    handleNavigation(current, Uri.parse(url));
+                }
+            });
+        }
+    }
+
+    private final class AppChromeClient extends WebChromeClient {
+        @Override
+        public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture,
+                                      Message resultMsg) {
+            WebView.HitTestResult hit = view.getHitTestResult();
+            String extra = hit == null ? null : hit.getExtra();
+            if (extra != null && !extra.isEmpty()) {
+                handleNavigation(view, Uri.parse(extra));
+                return false;
+            }
+            WebView popup = new WebView(MainActivity.this);
+            popup.setWebViewClient(new WebViewClient() {
+                @Override
+                public boolean shouldOverrideUrlLoading(WebView popupView,
+                                                         WebResourceRequest request) {
+                    handleNavigation(view, request.getUrl());
+                    popupView.destroy();
+                    return true;
+                }
+            });
+            WebView.WebViewTransport transport = (WebView.WebViewTransport) resultMsg.obj;
+            transport.setWebView(popup);
+            resultMsg.sendToTarget();
+            return true;
+        }
+    }
+
     private final class AppWebViewClient extends WebViewClient {
+        @Override
+        public void onPageFinished(WebView view, String url) {
+            view.evaluateJavascript(EXTERNAL_LINK_SCRIPT, null);
+        }
+
         @Override
         public WebResourceResponse shouldInterceptRequest(WebView view,
                                                            WebResourceRequest request) {
@@ -224,7 +293,7 @@ public final class MainActivity extends Activity {
             return true;
         }
         if ("https".equalsIgnoreCase(scheme) && isLocalOrigin(uri)) {
-            return false;
+            return isImageUri(uri);
         }
         if (("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme))
                 && isPeriodicTableHost(uri.getHost())) {
@@ -233,6 +302,9 @@ public final class MainActivity extends Activity {
             return true;
         }
         if ("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme)) {
+            if (isImageUri(uri)) {
+                return true;
+            }
             try {
                 startActivity(new Intent(Intent.ACTION_VIEW, uri));
             } catch (ActivityNotFoundException ignored) {
@@ -292,6 +364,32 @@ public final class MainActivity extends Activity {
         } catch (IOException ignored) {
             return false;
         }
+    }
+
+    private boolean consumeImageLongPress(WebView view) {
+        WebView.HitTestResult hit = view.getHitTestResult();
+        if (hit == null) {
+            return false;
+        }
+        int type = hit.getType();
+        return type == WebView.HitTestResult.IMAGE_TYPE
+                || type == WebView.HitTestResult.SRC_IMAGE_ANCHOR_TYPE
+                || type == WebView.HitTestResult.IMAGE_ANCHOR_TYPE;
+    }
+
+    private boolean isImageUri(Uri uri) {
+        String path = uri.getPath();
+        if (path == null) {
+            return false;
+        }
+        String lower = path.toLowerCase(Locale.ROOT);
+        return lower.endsWith(".jpg")
+                || lower.endsWith(".jpeg")
+                || lower.endsWith(".png")
+                || lower.endsWith(".gif")
+                || lower.endsWith(".webp")
+                || lower.endsWith(".bmp")
+                || lower.endsWith(".svg");
     }
 
     private boolean isLocalOrigin(Uri uri) {
@@ -355,6 +453,14 @@ public final class MainActivity extends Activity {
             webView = null;
         }
         super.onDestroy();
+    }
+
+    private static final class IgnoreDownloadListener implements DownloadListener {
+        @Override
+        public void onDownloadStart(String url, String userAgent, String contentDisposition,
+                                    String mimeType, long contentLength) {
+            // Keep element photos and other bundled images inside the app.
+        }
     }
 
     private void handleBack() {

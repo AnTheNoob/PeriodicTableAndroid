@@ -8,13 +8,8 @@ local.properties
 Thumbs.db
 *.jks
 *.keystore
-
 keystore.properties
 release-signing/
-
-keystore.properties
-release-signing/
-*.apk
 
 # Local credentials and release artifacts
 secret.txt
