@@ -63,6 +63,42 @@ html.ui-ready body {
   }
 }
 
+/* Taps should not lift, shrink, or fade controls. Those effects hitch scrolling. */
+.radio-toolbar label:active,
+.switch:active,
+button:active,
+nav a:active {
+  transform: none !important;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .elements,
+  .wEle,
+  .elementList,
+  .radio-toolbar label,
+  .switch,
+  button,
+  nav a {
+    transition-property: opacity, filter, background-color, color, border-color !important;
+  }
+
+  .elements:hover,
+  .elements:active,
+  .wEle:hover,
+  .wEle:active,
+  .elementList:hover,
+  .elementList:active {
+    transform: none !important;
+    box-shadow: none !important;
+    z-index: auto !important;
+  }
+
+  button:hover,
+  .radio-style label:hover {
+    opacity: 1 !important;
+  }
+}
+
 .radio-temp label {
   color: rgb(var(--text-color)) !important;
 }
