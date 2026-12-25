@@ -1,0 +1,89 @@
+.bohr-input-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .5rem;
+}
+
+.bohr-input-field {
+  min-width: 0;
+}
+
+.bohr-input[aria-invalid='true'] {
+  border-color: rgb(var(--theme-color));
+}
+
+.bohr-error {
+  margin: .75rem 0 0;
+  color: rgb(var(--theme-color));
+  font-size: .9rem;
+}
+
+.bohr-used-z {
+  margin: 1rem 0 0;
+  color: rgb(var(--blockquote-color));
+  font-size: .8rem;
+  text-align: center;
+}
+
+.bohr-results {
+  display: grid;
+  gap: .75rem;
+  margin-top: .75rem;
+}
+
+.bohr-results[hidden] {
+  display: none;
+}
+
+.bohr-result-card {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid rgba(var(--blockquote-color), .22);
+  border-radius: 10px;
+  background: var(--card-bg-color);
+  color: rgb(var(--text-color));
+}
+
+.bohr-result-title {
+  margin: 0 0 .45rem;
+  color: rgb(var(--blockquote-color));
+  font-size: .75rem;
+  font-weight: 700;
+  letter-spacing: .045em;
+  text-transform: uppercase;
+}
+
+.bohr-result-value {
+  margin: 0;
+  font-size: clamp(1.1rem, 4.8vw, 1.45rem);
+  font-weight: 700;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.bohr-result-secondary {
+  margin: .15rem 0 0;
+  font-size: 1rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.bohr-formula {
+  margin: .55rem 0 0;
+  color: rgb(var(--blockquote-color));
+  font-size: .78rem;
+  line-height: 1.5;
+  opacity: .78;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 768px) {
+  .bohr-input-grid {
+    grid-template-columns: 1fr;
+    gap: .8rem;
+  }
+
+  .bohr-result-card {
+    padding: .85rem;
+  }
+}

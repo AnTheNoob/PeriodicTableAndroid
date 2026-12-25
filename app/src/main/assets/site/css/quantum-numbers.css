@@ -1,0 +1,106 @@
+.quantum-intro {
+  max-width: 760px;
+  margin: 0 auto 1rem;
+  color: rgb(var(--blockquote-color));
+  text-align: center;
+}
+
+.quantum-table-wrap {
+  width: 100%;
+  max-width: 760px;
+  margin: .5rem auto 2rem;
+  overflow-x: auto;
+  border: 1px solid rgba(var(--blockquote-color), .22);
+  border-radius: 10px;
+  background: var(--card-bg-color);
+  -webkit-overflow-scrolling: touch;
+}
+
+.quantum-table {
+  width: 93%;
+  min-width: 595.2px;
+  margin-inline: auto;
+  border-collapse: collapse;
+  table-layout: fixed;
+  color: rgb(var(--text-color));
+  font-size: .9rem;
+}
+
+.quantum-table th,
+.quantum-table td {
+  padding: .6rem .45rem;
+  border-bottom: 1px solid rgba(var(--blockquote-color), .2);
+  border-right: 1px solid rgba(var(--blockquote-color), .14);
+  text-align: center;
+  vertical-align: middle;
+}
+
+.quantum-table th {
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.quantum-table td {
+  white-space: nowrap;
+}
+
+.quantum-table th:nth-child(1) { width: 10.7527%; }
+.quantum-table th:nth-child(2) { width: 6.4516%; }
+.quantum-table th:nth-child(3) { width: 6.4516%; }
+.quantum-table th:nth-child(4) { width: 11.828%; }
+.quantum-table th:nth-child(5) { width: 30.1075%; }
+.quantum-table th:nth-child(6) { width: 15.0538%; }
+.quantum-table th:nth-child(7) { width: 19.3548%; }
+
+.quantum-table th:last-child,
+.quantum-table td:last-child {
+  border-right: 0;
+}
+
+.quantum-heading-secondary {
+  display: block;
+  margin-top: .2em;
+}
+
+.quantum-table caption {
+  padding: .75rem .8rem;
+  color: rgb(var(--blockquote-color));
+  font-weight: 600;
+  text-align: left;
+}
+
+.quantum-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: rgba(var(--blockquote-color), .06);
+  color: rgb(var(--text-color));
+  font-weight: 700;
+}
+
+.quantum-table tbody tr:nth-child(odd) td:not(.quantum-merged) {
+  background: var(--card-bg-color);
+}
+
+.quantum-table tbody tr:nth-child(even) td:not(.quantum-merged) {
+  background: rgba(var(--blockquote-color), .06);
+}
+
+.quantum-table .quantum-merged {
+  vertical-align: middle;
+  font-weight: 700;
+}
+
+.quantum-scroll-hint {
+  margin: 0 0 .5rem;
+  color: rgb(var(--blockquote-color));
+  font-size: .8rem;
+  text-align: center;
+}
+
+@media (min-width: 900px) {
+  .quantum-scroll-hint {
+    display: none;
+  }
+}
+
