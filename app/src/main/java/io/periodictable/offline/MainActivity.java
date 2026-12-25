@@ -38,34 +38,10 @@ public final class MainActivity extends Activity {
     private static final String HOME_URL = "https://appassets.androidplatform.net/assets/site/index.html";
     private static final String NOT_FOUND_URL = "https://appassets.androidplatform.net/assets/site/404.html";
 
-    private static final String IMAGE_PREVIEW_SCRIPT =
+    private static final String EXTERNAL_LINK_SCRIPT =
             "(function(){"
-                    + "if(window.__ptaImagePreview)return;"
-                    + "window.__ptaImagePreview=true;"
-                    + "function closePreview(){"
-                    + "var el=document.getElementById('pta-image-preview');"
-                    + "if(el)el.remove();"
-                    + "if(window.NativeImagePreview)NativeImagePreview.setImagePreviewOpen(false);"
-                    + "}"
-                    + "document.addEventListener('click',function(e){"
-                    + "var img=e.target&&e.target.closest?e.target.closest('img#elementPic,img[data-toggle=\"modal\"]'):null;"
-                    + "if(!img)return;"
-                    + "e.preventDefault();"
-                    + "e.stopPropagation();"
-                    + "closePreview();"
-                    + "var wrap=document.createElement('div');"
-                    + "wrap.id='pta-image-preview';"
-                    + "wrap.setAttribute('role','dialog');"
-                    + "wrap.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px;';"
-                    + "var pic=document.createElement('img');"
-                    + "pic.src=img.currentSrc||img.src;"
-                    + "pic.alt=img.alt||'';"
-                    + "pic.style.cssText='max-width:100%;max-height:100%;object-fit:contain;';"
-                    + "wrap.appendChild(pic);"
-                    + "wrap.addEventListener('click',closePreview);"
-                    + "document.body.appendChild(wrap);"
-                    + "if(window.NativeImagePreview)NativeImagePreview.setImagePreviewOpen(true);"
-                    + "},true);"
+                    + "if(window.__ptaExternalLinks)return;"
+                    + "window.__ptaExternalLinks=true;"
                     + "document.addEventListener('click',function(e){"
                     + "var link=e.target&&e.target.closest?e.target.closest('a[target=\"_blank\"]'):null;"
                     + "if(!link||!link.href)return;"
@@ -78,7 +54,6 @@ public final class MainActivity extends Activity {
     private FrameLayout root;
     private DrawerAwareWebView webView;
     private WebViewAssetLoader assetLoader;
-    private volatile boolean imagePreviewOpen;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -222,11 +197,6 @@ public final class MainActivity extends Activity {
 
     private final class ImagePreviewBridge {
         @JavascriptInterface
-        public void setImagePreviewOpen(boolean open) {
-            imagePreviewOpen = open;
-        }
-
-        @JavascriptInterface
         public void openExternal(String url) {
             if (url == null || url.isEmpty()) {
                 return;
@@ -270,7 +240,7 @@ public final class MainActivity extends Activity {
     private final class AppWebViewClient extends WebViewClient {
         @Override
         public void onPageFinished(WebView view, String url) {
-            view.evaluateJavascript(IMAGE_PREVIEW_SCRIPT, null);
+            view.evaluateJavascript(EXTERNAL_LINK_SCRIPT, null);
         }
 
         @Override
@@ -313,7 +283,6 @@ public final class MainActivity extends Activity {
             root.addView(webView, matchParent());
             webView.loadUrl(isLocalOrigin(Uri.parse(url == null ? HOME_URL : url))
                     ? (url == null ? HOME_URL : url) : HOME_URL);
-            imagePreviewOpen = false;
             return true;
         }
     }
@@ -495,16 +464,6 @@ public final class MainActivity extends Activity {
     }
 
     private void handleBack() {
-        if (imagePreviewOpen && webView != null) {
-            webView.evaluateJavascript(
-                    "(function(){var el=document.getElementById('pta-image-preview');"
-                            + "if(el)el.remove();"
-                            + "if(window.NativeImagePreview)NativeImagePreview.setImagePreviewOpen(false);"
-                            + "})();",
-                    null);
-            imagePreviewOpen = false;
-            return;
-        }
         if (webView != null && webView.canGoBack()) {
             webView.goBack();
         } else {
