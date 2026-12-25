@@ -12,6 +12,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 import android.view.ViewConfiguration;
+import android.webkit.DownloadListener;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -100,10 +101,14 @@ public final class MainActivity extends Activity {
         settings.setJavaScriptCanOpenWindowsAutomatically(false);
         settings.setSupportMultipleWindows(false);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        settings.setBlockNetworkLoads(true);
+        settings.setBlockNetworkImage(true);
         settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
         settings.setDatabaseEnabled(false);
         settings.setGeolocationEnabled(false);
         view.setWebViewClient(new AppWebViewClient());
+        view.setDownloadListener(new IgnoreDownloadListener());
+        view.setOnLongClickListener(v -> consumeImageLongPress(view));
         view.addJavascriptInterface(new DrawerLockBridge(), "NativeDrawerLock");
         return view;
     }
@@ -224,7 +229,7 @@ public final class MainActivity extends Activity {
             return true;
         }
         if ("https".equalsIgnoreCase(scheme) && isLocalOrigin(uri)) {
-            return false;
+            return isImageUri(uri);
         }
         if (("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme))
                 && isPeriodicTableHost(uri.getHost())) {
@@ -233,6 +238,9 @@ public final class MainActivity extends Activity {
             return true;
         }
         if ("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme)) {
+            if (isImageUri(uri)) {
+                return true;
+            }
             try {
                 startActivity(new Intent(Intent.ACTION_VIEW, uri));
             } catch (ActivityNotFoundException ignored) {
@@ -292,6 +300,32 @@ public final class MainActivity extends Activity {
         } catch (IOException ignored) {
             return false;
         }
+    }
+
+    private boolean consumeImageLongPress(WebView view) {
+        WebView.HitTestResult hit = view.getHitTestResult();
+        if (hit == null) {
+            return false;
+        }
+        int type = hit.getType();
+        return type == WebView.HitTestResult.IMAGE_TYPE
+                || type == WebView.HitTestResult.SRC_IMAGE_ANCHOR_TYPE
+                || type == WebView.HitTestResult.IMAGE_ANCHOR_TYPE;
+    }
+
+    private boolean isImageUri(Uri uri) {
+        String path = uri.getPath();
+        if (path == null) {
+            return false;
+        }
+        String lower = path.toLowerCase(Locale.ROOT);
+        return lower.endsWith(".jpg")
+                || lower.endsWith(".jpeg")
+                || lower.endsWith(".png")
+                || lower.endsWith(".gif")
+                || lower.endsWith(".webp")
+                || lower.endsWith(".bmp")
+                || lower.endsWith(".svg");
     }
 
     private boolean isLocalOrigin(Uri uri) {
@@ -355,6 +389,14 @@ public final class MainActivity extends Activity {
             webView = null;
         }
         super.onDestroy();
+    }
+
+    private static final class IgnoreDownloadListener implements DownloadListener {
+        @Override
+        public void onDownloadStart(String url, String userAgent, String contentDisposition,
+                                    String mimeType, long contentLength) {
+            // Keep element photos and other bundled images inside the app.
+        }
     }
 
     private void handleBack() {
