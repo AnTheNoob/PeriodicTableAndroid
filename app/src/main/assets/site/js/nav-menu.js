@@ -147,8 +147,11 @@ function scheduleNavUnlock() {
   if (navUnlockTimer) clearTimeout(navUnlockTimer);
   navUnlockTimer = setTimeout(function () {
     navUnlockTimer = 0;
+    var nav = document.querySelector("nav");
+    var ul = navMenuList(nav);
+    if (ul && nav && !nav.classList.contains("nav-open")) ul.style.maxHeight = "0px";
     unlockNavScroll();
-  }, 240);
+  }, 200);
 }
 
 function ensureNavBackdrop() {
@@ -201,19 +204,25 @@ function setSubmenuOpen(checkbox, open, animate) {
     return;
   }
 
-  if (!animate) {
-    submenu.style.maxHeight = open ? submenu.scrollHeight + "px" : "0px";
-    return;
+  if (submenu._closeTimer) {
+    clearTimeout(submenu._closeTimer);
+    submenu._closeTimer = 0;
   }
 
   if (open) {
     submenu.style.maxHeight = Math.max(submenu.scrollHeight, 1) + "px";
-  } else {
-    submenu.style.maxHeight = Math.max(submenu.scrollHeight, submenu.getBoundingClientRect().height, 1) + "px";
-    window.setTimeout(function () {
-      if (!checkbox.checked) submenu.style.maxHeight = "0px";
-    }, 220);
+    return;
   }
+
+  if (!animate) {
+    submenu.style.maxHeight = "0px";
+    return;
+  }
+
+  submenu._closeTimer = setTimeout(function () {
+    submenu._closeTimer = 0;
+    if (!checkbox.checked) submenu.style.maxHeight = "0px";
+  }, 180);
 }
 
 function syncOpenMenuHeight(nav) {
@@ -276,9 +285,8 @@ function setNavMenuOpen(open) {
     ul.style.opacity = "";
     ul.style.transform = "";
   } else if (open) {
-    ul.style.maxHeight = cappedMenuHeight(nav, ul) + "px";
+    ul.style.maxHeight = availableMenuHeight(nav) + "px";
   } else {
-    ul.style.maxHeight = Math.max(ul.scrollHeight, ul.getBoundingClientRect().height, 1) + "px";
     scheduleNavUnlock();
   }
 
@@ -335,7 +343,7 @@ function initNavMenu() {
   var ul = navMenuList(nav);
   if (ul) {
     ul.addEventListener("transitionend", function (event) {
-      if (event.target !== ul || event.propertyName !== "transform") return;
+      if (event.target !== ul || event.propertyName !== "opacity") return;
       if (nav.classList.contains("nav-open") && isMobileNav()) {
         ul.style.maxHeight = availableMenuHeight(nav) + "px";
       } else if (!nav.classList.contains("nav-open")) {
@@ -349,32 +357,43 @@ function initNavMenu() {
     var submenu = submenuList(checkbox);
     if (!submenu) return;
     submenu.addEventListener("transitionend", function (event) {
-      if (event.target !== submenu || (event.propertyName !== "opacity" && event.propertyName !== "transform")) return;
+      if (event.target !== submenu || event.propertyName !== "opacity") return;
       if (checkbox.checked && isMobileNav()) {
         submenu.style.maxHeight = Math.max(submenu.scrollHeight, 1) + "px";
+      } else if (!checkbox.checked) {
+        submenu.style.maxHeight = "0px";
       }
       syncOpenMenuHeight(nav);
     });
   });
 
-  var swallowUntil = 0;
+  var suppressOutsideClick = false;
 
   function swallowEvent(event) {
-    if (Date.now() > swallowUntil) return;
+    if (!suppressOutsideClick) return;
+    var target = event.target;
+    if (target && target.closest && target.closest("nav")) {
+      suppressOutsideClick = false;
+      return;
+    }
     event.preventDefault();
     event.stopPropagation();
+    if (event.type === "click") suppressOutsideClick = false;
   }
 
   function outsideClose(event) {
-    if (!nav.classList.contains("nav-open")) return;
     var target = event.target;
     if (target && target.closest && target.closest("nav")) return;
-    swallowUntil = Date.now() + 450;
+    if (!nav.classList.contains("nav-open")) return;
+    suppressOutsideClick = true;
     closeNavMenu();
   }
 
-  document.addEventListener("pointerdown", outsideClose, true);
-  document.addEventListener("touchstart", outsideClose, { capture: true, passive: true });
+  if (window.PointerEvent) {
+    document.addEventListener("pointerdown", outsideClose, true);
+  } else {
+    document.addEventListener("touchstart", outsideClose, { capture: true, passive: true });
+  }
   document.addEventListener("click", swallowEvent, true);
   document.addEventListener("mouseup", swallowEvent, true);
   document.addEventListener("touchend", swallowEvent, { capture: true, passive: false });
