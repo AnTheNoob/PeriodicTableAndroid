@@ -142,12 +142,12 @@ html.theme-instant *::after {
   nav > ul > li > ul {
     transition:
       opacity 160ms ease,
-      transform var(--motion-panel) var(--motion-ease),
-      visibility var(--motion-panel) !important;
+      transform 180ms var(--motion-ease),
+      visibility 180ms !important;
   }
 
   .nav-menu-backdrop {
-    transition: opacity var(--motion-panel) var(--motion-ease) !important;
+    transition: opacity 160ms ease !important;
   }
 }
 
