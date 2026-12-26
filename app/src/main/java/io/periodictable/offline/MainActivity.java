@@ -52,7 +52,7 @@ public final class MainActivity extends Activity {
                     + "})();";
 
     private FrameLayout root;
-    private DrawerAwareWebView webView;
+    private volatile DrawerAwareWebView webView;
     private WebViewAssetLoader assetLoader;
 
     @Override
@@ -204,16 +204,39 @@ public final class MainActivity extends Activity {
     private final class ImagePreviewBridge {
         @JavascriptInterface
         public void openExternal(String url) {
-            if (url == null || url.isEmpty()) {
+            if (!isSafeExternalUrl(url)) {
                 return;
             }
             runOnUiThread(() -> {
                 DrawerAwareWebView current = webView;
                 if (current != null) {
-                    handleNavigation(current, Uri.parse(url));
+                    handleNavigation(current, Uri.parse(url.trim()));
                 }
             });
         }
+    }
+
+    private static boolean isSafeExternalUrl(String url) {
+        if (url == null) {
+            return false;
+        }
+        String trimmed = url.trim();
+        if (trimmed.isEmpty() || trimmed.length() > 2048) {
+            return false;
+        }
+        for (int i = 0; i < trimmed.length(); i++) {
+            char c = trimmed.charAt(i);
+            if (c <= 0x20 || c == 0x7F) {
+                return false;
+            }
+        }
+        Uri uri = Uri.parse(trimmed);
+        String scheme = uri.getScheme();
+        if (!"http".equalsIgnoreCase(scheme) && !"https".equalsIgnoreCase(scheme)) {
+            return false;
+        }
+        String host = uri.getHost();
+        return host != null && !host.isEmpty() && host.indexOf('.') > 0;
     }
 
     private final class AppChromeClient extends WebChromeClient {
