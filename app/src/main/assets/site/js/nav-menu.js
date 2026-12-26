@@ -204,7 +204,25 @@ function setSubmenuOpen(checkbox, open, animate) {
     return;
   }
 
-  submenu.style.maxHeight = open ? Math.max(submenu.scrollHeight, 1) + "px" : "0px";
+  if (submenu._closeTimer) {
+    clearTimeout(submenu._closeTimer);
+    submenu._closeTimer = 0;
+  }
+
+  if (open) {
+    submenu.style.maxHeight = Math.max(submenu.scrollHeight, 1) + "px";
+    return;
+  }
+
+  if (!animate) {
+    submenu.style.maxHeight = "0px";
+    return;
+  }
+
+  submenu._closeTimer = setTimeout(function () {
+    submenu._closeTimer = 0;
+    if (!checkbox.checked) submenu.style.maxHeight = "0px";
+  }, 180);
 }
 
 function syncOpenMenuHeight(nav) {
@@ -349,24 +367,33 @@ function initNavMenu() {
     });
   });
 
-  var swallowUntil = 0;
+  var suppressOutsideClick = false;
 
   function swallowEvent(event) {
-    if (Date.now() > swallowUntil) return;
+    if (!suppressOutsideClick) return;
+    var target = event.target;
+    if (target && target.closest && target.closest("nav")) {
+      suppressOutsideClick = false;
+      return;
+    }
     event.preventDefault();
     event.stopPropagation();
+    if (event.type === "click") suppressOutsideClick = false;
   }
 
   function outsideClose(event) {
-    if (!nav.classList.contains("nav-open")) return;
     var target = event.target;
     if (target && target.closest && target.closest("nav")) return;
-    swallowUntil = Date.now() + 280;
+    if (!nav.classList.contains("nav-open")) return;
+    suppressOutsideClick = true;
     closeNavMenu();
   }
 
-  document.addEventListener("pointerdown", outsideClose, true);
-  document.addEventListener("touchstart", outsideClose, { capture: true, passive: true });
+  if (window.PointerEvent) {
+    document.addEventListener("pointerdown", outsideClose, true);
+  } else {
+    document.addEventListener("touchstart", outsideClose, { capture: true, passive: true });
+  }
   document.addEventListener("click", swallowEvent, true);
   document.addEventListener("mouseup", swallowEvent, true);
   document.addEventListener("touchend", swallowEvent, { capture: true, passive: false });
