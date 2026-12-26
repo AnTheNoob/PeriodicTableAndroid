@@ -417,8 +417,31 @@ function initNavMenu() {
   });
 }
 
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", initNavMenu, { once: true });
-} else {
+function installInstantTheme() {
+  if (typeof window.changeTheme !== "function" || window.changeTheme.__instantReady) return;
+  var original = window.changeTheme;
+  function instantTheme() {
+    var root = document.documentElement;
+    root.classList.add("theme-instant");
+    original();
+    void root.offsetHeight;
+    window.requestAnimationFrame(function () {
+      window.requestAnimationFrame(function () {
+        root.classList.remove("theme-instant");
+      });
+    });
+  }
+  instantTheme.__instantReady = true;
+  window.changeTheme = instantTheme;
+}
+
+function startUi() {
   initNavMenu();
+  installInstantTheme();
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", startUi, { once: true });
+} else {
+  startUi();
 }

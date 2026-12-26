@@ -69,6 +69,15 @@ nav a:active {
   transform: none !important;
 }
 
+/* Theme colors snap on toggle. Hover transitions come back on the next frame. */
+html.theme-instant,
+html.theme-instant *,
+html.theme-instant *::before,
+html.theme-instant *::after {
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+}
+
 /* Theme changes instantly. The button only dims a little while pressed. */
 #themeIcon {
   transition: opacity 120ms ease !important;
@@ -86,7 +95,7 @@ nav a:active {
   .switch,
   button,
   nav a {
-    transition-property: opacity, filter, background-color, color, border-color !important;
+    transition-property: opacity, filter !important;
   }
 
   .elements:hover,
