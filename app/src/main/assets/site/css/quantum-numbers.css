@@ -106,10 +106,10 @@ html[data-theme="light"] .quantum-table tbody tr:nth-child(even) td:not(.quantum
   font-weight: 700;
 }
 
-/* Shell and n use the same shade, lighter than the row stripes so the columns read separately. */
+/* Shell and n use the same white shade as the header row. */
 .quantum-table tbody td.quantum-merged:nth-child(1),
 .quantum-table tbody td.quantum-merged:nth-child(2) {
-  background: #e4edf2;
+  background: var(--card-bg-color);
 }
 
 [data-theme="dark"] .quantum-table tbody td.quantum-merged:nth-child(1),
