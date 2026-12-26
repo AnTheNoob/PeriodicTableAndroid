@@ -417,27 +417,31 @@ function initNavMenu() {
   });
 }
 
-function installThemeMotion() {
-  if (typeof window.changeTheme !== "function" || window.changeTheme.__motionReady) return;
+function installInstantTheme() {
+  if (typeof window.changeTheme !== "function" || window.changeTheme.__instantReady) return;
   var original = window.changeTheme;
-  function animatedTheme() {
+  function instantTheme() {
     var root = document.documentElement;
-    root.classList.add("theme-animating");
+    root.classList.add("theme-instant");
     original();
-    window.setTimeout(function () {
-      root.classList.remove("theme-animating");
-    }, 240);
+    void root.offsetHeight;
+    window.requestAnimationFrame(function () {
+      window.requestAnimationFrame(function () {
+        root.classList.remove("theme-instant");
+      });
+    });
   }
-  animatedTheme.__motionReady = true;
-  window.changeTheme = animatedTheme;
+  instantTheme.__instantReady = true;
+  window.changeTheme = instantTheme;
+}
+
+function startUi() {
+  initNavMenu();
+  installInstantTheme();
 }
 
 if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", function () {
-    initNavMenu();
-    installThemeMotion();
-  }, { once: true });
+  document.addEventListener("DOMContentLoaded", startUi, { once: true });
 } else {
-  initNavMenu();
-  installThemeMotion();
+  startUi();
 }
