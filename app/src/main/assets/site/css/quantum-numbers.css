@@ -87,6 +87,23 @@
   font-weight: 700;
 }
 
+/* Shell and n span several rows, so they take the stripe of the row they start on. */
+.quantum-table tbody tr:nth-child(odd) td.quantum-merged {
+  background: var(--card-bg-color);
+}
+
+.quantum-table tbody tr:nth-child(even) td.quantum-merged {
+  background: rgba(var(--blockquote-color), .06);
+}
+
+[data-theme="dark"] .quantum-table tbody tr:nth-child(odd) td.quantum-merged {
+  background: #17232d;
+}
+
+[data-theme="dark"] .quantum-table tbody tr:nth-child(even) td.quantum-merged {
+  background: #202f3a;
+}
+
 .quantum-scroll-hint {
   margin: 0 0 .5rem;
   color: rgb(var(--blockquote-color));
