@@ -84,7 +84,11 @@
 .quantum-table tbody tr:last-child td { border-bottom: 0; }
 
 .quantum-table tbody tr:nth-child(odd) td:not(.quantum-merged) {
-  background: var(--card-bg-color);
+  background: #e4edf2;
+}
+
+[data-theme="dark"] .quantum-table tbody tr:nth-child(odd) td:not(.quantum-merged) {
+  background: #2a3f4d;
 }
 
 .quantum-table tbody tr:nth-child(even) td:not(.quantum-merged) {
