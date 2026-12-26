@@ -1,4 +1,4 @@
-/* Keep first paint stable and make drawer/menu motion consistent. */
+/* First paint uses the page background. The table cell layout stays intact. */
 html,
 body {
   background: #eef3f7;
@@ -10,22 +10,14 @@ html[data-theme="dark"] body {
 }
 
 body {
-  visibility: hidden;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
 }
 
-html.ui-ready body {
-  visibility: visible;
-}
-
-/* Drop staggered page-load fades so screens appear immediately and stay readable. */
-.content-wrapper,
-.content-wrapper > .container > *,
-.masonry-col,
-.elements,
-.wEle,
-.grid-print > *,
-#mainCompare > * {
-  animation: none !important;
+#headerwrap {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scroll-behavior: auto;
 }
 
 #sidebar,
@@ -34,8 +26,6 @@ html.ui-ready body {
   min-width: 0 !important;
   max-width: 100vw !important;
   right: 0 !important;
-  background-color: rgb(var(--sidebar-color)) !important;
-  backdrop-filter: none !important;
   transform: translateX(0);
   transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
@@ -56,10 +46,13 @@ html.ui-ready body {
   pointer-events: none !important;
 }
 
+/* snippetDetails is a table cell. Hiding it with display:none collapses the periodic table. */
 @media (hover: none) {
+  #snippetDetails,
   #snippet,
-  #snippetDetails {
-    display: none !important;
+  #snippetDetails .innerSnippet {
+    visibility: hidden !important;
+    pointer-events: none !important;
   }
 }
 
