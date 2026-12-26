@@ -69,6 +69,15 @@ nav a:active {
   transform: none !important;
 }
 
+/* Theme changes instantly. The button only dims a little while pressed. */
+#themeIcon {
+  transition: opacity 120ms ease !important;
+}
+
+#themeIcon:active {
+  opacity: 0.7 !important;
+}
+
 @media (hover: none), (pointer: coarse) {
   .elements,
   .wEle,
@@ -94,6 +103,10 @@ nav a:active {
   button:hover,
   .radio-style label:hover {
     opacity: 1 !important;
+  }
+
+  #themeIcon:active {
+    opacity: 0.7 !important;
   }
 }
 
@@ -135,7 +148,8 @@ nav a:active {
   #overlap,
   nav > ul,
   nav > ul > li > ul,
-  .nav-menu-backdrop {
+  .nav-menu-backdrop,
+  #themeIcon {
     transition: none !important;
   }
 }
