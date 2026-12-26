@@ -119,8 +119,11 @@ public final class MainActivity extends Activity {
         settings.setJavaScriptCanOpenWindowsAutomatically(true);
         settings.setSupportMultipleWindows(true);
         settings.setMixedContentMode(WebSettings.MIXED_CONTENT_NEVER_ALLOW);
+        settings.setLoadsImagesAutomatically(true);
         settings.setBlockNetworkLoads(true);
-        settings.setBlockNetworkImage(true);
+        // Bundled photos are served from https://appassets.androidplatform.net.
+        // Blocking network images also blocks those local https image requests.
+        settings.setBlockNetworkImage(false);
         settings.setCacheMode(WebSettings.LOAD_NO_CACHE);
         settings.setDatabaseEnabled(false);
         settings.setGeolocationEnabled(false);
