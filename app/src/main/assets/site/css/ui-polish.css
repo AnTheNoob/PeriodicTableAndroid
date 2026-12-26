@@ -119,6 +119,18 @@ html.theme-instant *::after {
   }
 }
 
+/* Table tiles show their real colors immediately. Search can still dim the rest. */
+.elements,
+.wEle {
+  animation: none !important;
+}
+
+.elements.element-dimmed,
+.wEle.element-dimmed {
+  opacity: 0.1 !important;
+  filter: grayscale(100%) !important;
+}
+
 .radio-temp label {
   color: rgb(var(--text-color)) !important;
 }
