@@ -20,6 +20,12 @@ body {
   scroll-behavior: auto;
 }
 
+:root {
+  --motion-fast: 160ms;
+  --motion-panel: 220ms;
+  --motion-ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
 #sidebar,
 #sidebar.collapsed {
   width: min(440px, calc(100vw - 48px)) !important;
@@ -27,7 +33,7 @@ body {
   max-width: 100vw !important;
   right: 0 !important;
   transform: translateX(0);
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1) !important;
+  transition: transform var(--motion-panel) var(--motion-ease) !important;
 }
 
 #sidebar.collapsed {
@@ -37,7 +43,7 @@ body {
 
 #overlap {
   opacity: 1;
-  transition: opacity 0.22s ease;
+  transition: opacity var(--motion-panel) var(--motion-ease);
 }
 
 #overlap.collapsed {
@@ -112,10 +118,105 @@ nav a:active {
   }
 }
 
+/* Interaction motion: short, same easing, no layout animation. */
+.slider,
+.slider:before {
+  transition: transform var(--motion-panel) var(--motion-ease), background-color var(--motion-fast) ease, left var(--motion-panel) var(--motion-ease), right var(--motion-panel) var(--motion-ease) !important;
+}
+
+.search-wrapper {
+  transition: width var(--motion-panel) var(--motion-ease) !important;
+}
+
+.search-wrapper #quickSearch {
+  transition: opacity var(--motion-fast) ease, background-color var(--motion-fast) ease, border-color var(--motion-fast) ease !important;
+}
+
+.blockBtn,
+.radio-toolbar label,
+.switch,
+button,
+nav a,
+nav button {
+  transition: background-color var(--motion-fast) ease, color var(--motion-fast) ease, border-color var(--motion-fast) ease, opacity var(--motion-fast) ease !important;
+}
+
+.elements,
+.wEle,
+.elementList {
+  transition: opacity var(--motion-fast) ease, filter var(--motion-fast) ease !important;
+}
+
+nav .burger svg line {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform var(--motion-fast) var(--motion-ease), opacity var(--motion-fast) ease;
+}
+
+nav.nav-open .burger svg line:nth-child(1) {
+  transform: translateY(6px) rotate(45deg);
+}
+
+nav.nav-open .burger svg line:nth-child(2) {
+  opacity: 0;
+}
+
+nav.nav-open .burger svg line:nth-child(3) {
+  transform: translateY(-6px) rotate(-45deg);
+}
+
+html.theme-animating body,
+html.theme-animating nav,
+html.theme-animating #sidebar,
+html.theme-animating .box-content,
+html.theme-animating .elements,
+html.theme-animating .wEle,
+html.theme-animating .footer {
+  transition: background-color var(--motion-panel) ease, color var(--motion-panel) ease, border-color var(--motion-panel) ease !important;
+}
+
+@media (max-width: 768px) {
+  nav > ul,
+  nav > ul > li > ul {
+    transition:
+      opacity var(--motion-fast) ease,
+      transform var(--motion-panel) var(--motion-ease),
+      visibility var(--motion-panel) !important;
+  }
+
+  .nav-menu-backdrop {
+    transition: opacity var(--motion-panel) var(--motion-ease) !important;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   #sidebar,
   #sidebar.collapsed,
-  #overlap {
+  #overlap,
+  .slider,
+  .slider:before,
+  .search-wrapper,
+  .search-wrapper #quickSearch,
+  .blockBtn,
+  .radio-toolbar label,
+  .switch,
+  button,
+  nav a,
+  nav button,
+  .elements,
+  .wEle,
+  .elementList,
+  nav .burger svg line,
+  nav > ul,
+  nav > ul > li > ul,
+  .nav-menu-backdrop,
+  html.theme-animating body,
+  html.theme-animating nav,
+  html.theme-animating #sidebar,
+  html.theme-animating .box-content,
+  html.theme-animating .elements,
+  html.theme-animating .wEle,
+  html.theme-animating .footer {
     transition: none !important;
   }
 }

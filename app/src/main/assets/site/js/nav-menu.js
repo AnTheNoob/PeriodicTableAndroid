@@ -148,7 +148,7 @@ function scheduleNavUnlock() {
   navUnlockTimer = setTimeout(function () {
     navUnlockTimer = 0;
     unlockNavScroll();
-  }, 380);
+  }, 240);
 }
 
 function ensureNavBackdrop() {
@@ -207,13 +207,12 @@ function setSubmenuOpen(checkbox, open, animate) {
   }
 
   if (open) {
-    submenu.style.maxHeight = "0px";
-    submenu.offsetHeight;
     submenu.style.maxHeight = Math.max(submenu.scrollHeight, 1) + "px";
   } else {
     submenu.style.maxHeight = Math.max(submenu.scrollHeight, submenu.getBoundingClientRect().height, 1) + "px";
-    submenu.offsetHeight;
-    submenu.style.maxHeight = "0px";
+    window.setTimeout(function () {
+      if (!checkbox.checked) submenu.style.maxHeight = "0px";
+    }, 220);
   }
 }
 
@@ -277,13 +276,9 @@ function setNavMenuOpen(open) {
     ul.style.opacity = "";
     ul.style.transform = "";
   } else if (open) {
-    ul.style.maxHeight = "0px";
-    ul.offsetHeight;
     ul.style.maxHeight = cappedMenuHeight(nav, ul) + "px";
   } else {
     ul.style.maxHeight = Math.max(ul.scrollHeight, ul.getBoundingClientRect().height, 1) + "px";
-    ul.offsetHeight;
-    ul.style.maxHeight = "0px";
     scheduleNavUnlock();
   }
 
@@ -340,10 +335,11 @@ function initNavMenu() {
   var ul = navMenuList(nav);
   if (ul) {
     ul.addEventListener("transitionend", function (event) {
-      if (event.target !== ul || event.propertyName !== "max-height") return;
+      if (event.target !== ul || event.propertyName !== "transform") return;
       if (nav.classList.contains("nav-open") && isMobileNav()) {
         ul.style.maxHeight = availableMenuHeight(nav) + "px";
       } else if (!nav.classList.contains("nav-open")) {
+        ul.style.maxHeight = "0px";
         unlockNavScroll();
       }
     });
@@ -353,7 +349,7 @@ function initNavMenu() {
     var submenu = submenuList(checkbox);
     if (!submenu) return;
     submenu.addEventListener("transitionend", function (event) {
-      if (event.target !== submenu || event.propertyName !== "max-height") return;
+      if (event.target !== submenu || (event.propertyName !== "opacity" && event.propertyName !== "transform")) return;
       if (checkbox.checked && isMobileNav()) {
         submenu.style.maxHeight = Math.max(submenu.scrollHeight, 1) + "px";
       }
@@ -421,8 +417,27 @@ function initNavMenu() {
   });
 }
 
+function installThemeMotion() {
+  if (typeof window.changeTheme !== "function" || window.changeTheme.__motionReady) return;
+  var original = window.changeTheme;
+  function animatedTheme() {
+    var root = document.documentElement;
+    root.classList.add("theme-animating");
+    original();
+    window.setTimeout(function () {
+      root.classList.remove("theme-animating");
+    }, 240);
+  }
+  animatedTheme.__motionReady = true;
+  window.changeTheme = animatedTheme;
+}
+
 if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", initNavMenu, { once: true });
+  document.addEventListener("DOMContentLoaded", function () {
+    initNavMenu();
+    installThemeMotion();
+  }, { once: true });
 } else {
   initNavMenu();
+  installThemeMotion();
 }
