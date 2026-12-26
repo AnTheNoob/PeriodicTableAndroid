@@ -21,7 +21,6 @@ body {
 }
 
 :root {
-  --motion-fast: 160ms;
   --motion-panel: 220ms;
   --motion-ease: cubic-bezier(0.2, 0, 0, 1);
 }
@@ -70,6 +69,24 @@ nav a:active {
   transform: none !important;
 }
 
+/* Theme colors snap on toggle. Hover transitions come back on the next frame. */
+html.theme-instant,
+html.theme-instant *,
+html.theme-instant *::before,
+html.theme-instant *::after {
+  transition-duration: 0s !important;
+  transition-delay: 0s !important;
+}
+
+/* Theme changes instantly. The button only dims a little while pressed. */
+#themeIcon {
+  transition: opacity 120ms ease !important;
+}
+
+#themeIcon:active {
+  opacity: 0.7 !important;
+}
+
 @media (hover: none), (pointer: coarse) {
   .elements,
   .wEle,
@@ -78,7 +95,7 @@ nav a:active {
   .switch,
   button,
   nav a {
-    transition-property: opacity, filter, background-color, color, border-color !important;
+    transition-property: opacity, filter !important;
   }
 
   .elements:hover,
@@ -95,6 +112,10 @@ nav a:active {
   button:hover,
   .radio-style label:hover {
     opacity: 1 !important;
+  }
+
+  #themeIcon:active {
+    opacity: 0.7 !important;
   }
 }
 
@@ -116,70 +137,11 @@ nav a:active {
     left: 0 !important;
     right: 0 !important;
   }
-}
 
-/* Interaction motion: short, same easing, no layout animation. */
-.slider,
-.slider:before {
-  transition: transform var(--motion-panel) var(--motion-ease), background-color var(--motion-fast) ease, left var(--motion-panel) var(--motion-ease), right var(--motion-panel) var(--motion-ease) !important;
-}
-
-.search-wrapper {
-  transition: width var(--motion-panel) var(--motion-ease) !important;
-}
-
-.search-wrapper #quickSearch {
-  transition: opacity var(--motion-fast) ease, background-color var(--motion-fast) ease, border-color var(--motion-fast) ease !important;
-}
-
-.blockBtn,
-.radio-toolbar label,
-.switch,
-button,
-nav a,
-nav button {
-  transition: background-color var(--motion-fast) ease, color var(--motion-fast) ease, border-color var(--motion-fast) ease, opacity var(--motion-fast) ease !important;
-}
-
-.elements,
-.wEle,
-.elementList {
-  transition: opacity var(--motion-fast) ease, filter var(--motion-fast) ease !important;
-}
-
-nav .burger svg line {
-  transform-box: fill-box;
-  transform-origin: center;
-  transition: transform var(--motion-fast) var(--motion-ease), opacity var(--motion-fast) ease;
-}
-
-nav.nav-open .burger svg line:nth-child(1) {
-  transform: translateY(6px) rotate(45deg);
-}
-
-nav.nav-open .burger svg line:nth-child(2) {
-  opacity: 0;
-}
-
-nav.nav-open .burger svg line:nth-child(3) {
-  transform: translateY(-6px) rotate(-45deg);
-}
-
-html.theme-animating body,
-html.theme-animating nav,
-html.theme-animating #sidebar,
-html.theme-animating .box-content,
-html.theme-animating .elements,
-html.theme-animating .wEle,
-html.theme-animating .footer {
-  transition: background-color var(--motion-panel) ease, color var(--motion-panel) ease, border-color var(--motion-panel) ease !important;
-}
-
-@media (max-width: 768px) {
   nav > ul,
   nav > ul > li > ul {
     transition:
-      opacity var(--motion-fast) ease,
+      opacity 160ms ease,
       transform var(--motion-panel) var(--motion-ease),
       visibility var(--motion-panel) !important;
   }
@@ -193,30 +155,10 @@ html.theme-animating .footer {
   #sidebar,
   #sidebar.collapsed,
   #overlap,
-  .slider,
-  .slider:before,
-  .search-wrapper,
-  .search-wrapper #quickSearch,
-  .blockBtn,
-  .radio-toolbar label,
-  .switch,
-  button,
-  nav a,
-  nav button,
-  .elements,
-  .wEle,
-  .elementList,
-  nav .burger svg line,
   nav > ul,
   nav > ul > li > ul,
   .nav-menu-backdrop,
-  html.theme-animating body,
-  html.theme-animating nav,
-  html.theme-animating #sidebar,
-  html.theme-animating .box-content,
-  html.theme-animating .elements,
-  html.theme-animating .wEle,
-  html.theme-animating .footer {
+  #themeIcon {
     transition: none !important;
   }
 }
