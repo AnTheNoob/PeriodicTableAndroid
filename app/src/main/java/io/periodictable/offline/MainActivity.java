@@ -108,7 +108,10 @@ public final class MainActivity extends Activity {
     private DrawerAwareWebView createWebView() {
         DrawerAwareWebView view = new DrawerAwareWebView();
         view.setBackgroundColor(Color.rgb(0, 60, 108));
+        view.setOverScrollMode(View.OVER_SCROLL_IF_CONTENT_SCROLLS);
+        view.setNestedScrollingEnabled(true);
         WebSettings settings = view.getSettings();
+        settings.setOffscreenPreRaster(true);
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
         settings.setAllowFileAccess(false);
