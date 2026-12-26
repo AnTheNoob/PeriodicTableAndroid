@@ -87,21 +87,15 @@
   font-weight: 700;
 }
 
-/* Shell and n stay one shade each, lighter than the row stripes so the columns read separately. */
-.quantum-table tbody td.quantum-merged:nth-child(1) {
+/* Shell and n use the same shade, lighter than the row stripes so the columns read separately. */
+.quantum-table tbody td.quantum-merged:nth-child(1),
+.quantum-table tbody td.quantum-merged:nth-child(2) {
   background: #e4edf2;
 }
 
-.quantum-table tbody td.quantum-merged:nth-child(2) {
-  background: #f7fbfd;
-}
-
-[data-theme="dark"] .quantum-table tbody td.quantum-merged:nth-child(1) {
-  background: #2a3f4d;
-}
-
+[data-theme="dark"] .quantum-table tbody td.quantum-merged:nth-child(1),
 [data-theme="dark"] .quantum-table tbody td.quantum-merged:nth-child(2) {
-  background: #365262;
+  background: #2a3f4d;
 }
 
 .quantum-scroll-hint {
