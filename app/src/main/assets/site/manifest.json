@@ -2,7 +2,7 @@
     "short_name":  "Periodic Table",
     "name":  "Periodic Table",
     "background_color":  "#0078d7",
-    "theme_color":  "#0078d7",
+    "theme_color":  "#003c6c",
     "display":  "standalone",
     "dir":  "ltr",
     "lang":  "en",
@@ -18,7 +18,7 @@
                           "name":  "List",
                           "short_name":  "List",
                           "description":  "View the list of all elements in the alphabetical order",
-                          "url":  "/list",
+                          "url":  "list.html",
                           "icons":  [
                                         {
                                             "src":  "/images/icons/list.png",
@@ -30,7 +30,7 @@
                           "name":  "Compare",
                           "short_name":  "Compare",
                           "description":  "Compare the properties of 2 elements",
-                          "url":  "/compare",
+                          "url":  "compare.html",
                           "icons":  [
                                         {
                                             "src":  "/images/icons/compare.png",
@@ -107,47 +107,5 @@
                       "purpose":  "maskable"
                   }
               ],
-    "screenshots":  [
-                        {
-                            "src":  "/screenshots/Phone-1.png",
-                            "sizes":  "1200x2400",
-                            "type":  "image/png"
-                        },
-                        {
-                            "src":  "/screenshots/Phone-2.png",
-                            "sizes":  "1200x2400",
-                            "type":  "image/png"
-                        },
-                        {
-                            "src":  "/screenshots/Phone-3.png",
-                            "sizes":  "1200x2400",
-                            "type":  "image/png"
-                        },
-                        {
-                            "src":  "/screenshots/Phone-4.png",
-                            "sizes":  "1200x2400",
-                            "type":  "image/png"
-                        },
-                        {
-                            "src":  "/screenshots/Phone-5.png",
-                            "sizes":  "1200x2400",
-                            "type":  "image/png"
-                        },
-                        {
-                            "src":  "/screenshots/Phone-6.png",
-                            "sizes":  "1200x2400",
-                            "type":  "image/png"
-                        },
-                        {
-                            "src":  "/screenshots/Phone-7.png",
-                            "sizes":  "1200x2400",
-                            "type":  "image/png"
-                        },
-                        {
-                            "src":  "/screenshots/Phone-8.png",
-                            "sizes":  "1200x2400",
-                            "type":  "image/png"
-                        }
-                    ],
     "start_url":  "index.html"
 }
