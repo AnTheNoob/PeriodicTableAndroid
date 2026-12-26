@@ -57,6 +57,15 @@
   border-right: 0;
 }
 
+/* Shell and n share one shade, so a divider keeps the two columns separate. */
+.quantum-table thead th:nth-child(1) {
+  box-shadow: inset -1px 0 0 rgba(var(--blockquote-color), .2), 0 2px 4px -2px rgba(0,0,0,.12);
+}
+
+.quantum-table tbody td.quantum-merged:nth-child(1) {
+  box-shadow: inset -1px 0 0 rgba(var(--blockquote-color), .2);
+}
+
 .quantum-heading-secondary {
   display: block;
   margin-top: .2em;
