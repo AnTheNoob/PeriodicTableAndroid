@@ -24,6 +24,8 @@
   table-layout: fixed;
   color: rgb(var(--text-color));
   font-size: .9rem;
+  border: 1px solid rgba(var(--blockquote-color), .2);
+  background: var(--card-bg-color);
 }
 
 .quantum-table th,
@@ -52,18 +54,15 @@
 .quantum-table th:nth-child(6) { width: 15.0538%; }
 .quantum-table th:nth-child(7) { width: 19.3548%; }
 
+.quantum-table th:not(:last-child),
+.quantum-table td:not(:last-child) {
+  box-shadow: inset -1px 0 0 rgba(var(--blockquote-color), .2);
+}
+
 .quantum-table th:last-child,
 .quantum-table td:last-child {
   border-right: 0;
-}
-
-/* Shell and n share one shade, so a divider keeps the two columns separate. */
-.quantum-table thead th:nth-child(1) {
-  box-shadow: inset -1px 0 0 rgba(var(--blockquote-color), .2), 0 2px 4px -2px rgba(0,0,0,.12);
-}
-
-.quantum-table tbody td.quantum-merged:nth-child(1) {
-  box-shadow: inset -1px 0 0 rgba(var(--blockquote-color), .2);
+  box-shadow: none;
 }
 
 .quantum-heading-secondary {
@@ -78,6 +77,17 @@
   background: var(--card-bg-color);
   color: rgb(var(--text-color));
   font-weight: 700;
+}
+
+.quantum-table thead th:not(:last-child) {
+  box-shadow: inset -1px 0 0 rgba(var(--blockquote-color), .2), 0 2px 4px -2px rgba(0,0,0,.12);
+}
+
+.quantum-table thead th:first-child {
+  white-space: nowrap;
+}
+
+.quantum-table thead th:last-child {
   box-shadow: 0 2px 4px -2px rgba(0,0,0,.12);
 }
 
@@ -95,10 +105,38 @@
   background: rgba(var(--blockquote-color), .06);
 }
 
+/* Striped rows sit slightly inset so the bands read against the page background. */
+.quantum-table tbody tr:nth-child(odd) td:not(.quantum-merged):not(:last-child),
+.quantum-table tbody tr:nth-child(even) td:not(.quantum-merged):not(:last-child) {
+  box-shadow: inset -1px 0 0 rgba(var(--blockquote-color), .2), inset 0 1px 2px rgba(16, 24, 32, .06);
+}
+
+.quantum-table tbody tr:nth-child(odd) td:not(.quantum-merged):last-child,
+.quantum-table tbody tr:nth-child(even) td:not(.quantum-merged):last-child {
+  box-shadow: inset 0 1px 2px rgba(16, 24, 32, .06);
+}
+
 /* Light theme: deepen the striped rows a little so l, subshell, and magnetic values stand apart. */
 html[data-theme="light"] .quantum-table tbody tr:nth-child(even) td:not(.quantum-merged) {
   background: rgba(var(--blockquote-color), .13);
-  box-shadow: inset 0 1px 2px rgba(16, 24, 32, .07);
+}
+
+html[data-theme="light"] .quantum-table tbody tr:nth-child(even) td:not(.quantum-merged):not(:last-child) {
+  box-shadow: inset -1px 0 0 rgba(var(--blockquote-color), .2), inset 0 1px 2px rgba(16, 24, 32, .08);
+}
+
+html[data-theme="light"] .quantum-table tbody tr:nth-child(even) td:not(.quantum-merged):last-child {
+  box-shadow: inset 0 1px 2px rgba(16, 24, 32, .08);
+}
+
+[data-theme="dark"] .quantum-table tbody tr:nth-child(odd) td:not(.quantum-merged):not(:last-child),
+[data-theme="dark"] .quantum-table tbody tr:nth-child(even) td:not(.quantum-merged):not(:last-child) {
+  box-shadow: inset -1px 0 0 rgba(var(--blockquote-color), .2), inset 0 1px 2px rgba(0, 0, 0, .22);
+}
+
+[data-theme="dark"] .quantum-table tbody tr:nth-child(odd) td:not(.quantum-merged):last-child,
+[data-theme="dark"] .quantum-table tbody tr:nth-child(even) td:not(.quantum-merged):last-child {
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, .22);
 }
 
 .quantum-table .quantum-merged {
