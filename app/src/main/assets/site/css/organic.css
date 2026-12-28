@@ -27,7 +27,7 @@
 .org-structure svg { width:min(100%,600px); height:100%; overflow:visible; }
 .mol-bonds line { stroke:currentColor; stroke-width:2; stroke-linecap:round; }
 .mol-atoms text { font:600 16px sans-serif; paint-order:stroke; stroke:var(--card-bg-color); stroke-width:5px; stroke-linejoin:round; }
-.org-condensed { min-height:250px; display:grid; place-items:center; padding:1rem; font-size:clamp(1.7rem,7vw,3rem); font-weight:600; letter-spacing:.04em; }
+.org-condensed { width:100%; max-width:100%; box-sizing:border-box; min-height:250px; display:grid; place-items:center; padding:1rem; font-size:clamp(1.7rem,7vw,3rem); font-weight:600; letter-spacing:.04em; }
 .org-zoom { position:absolute; right:.5rem; bottom:.5rem; display:flex; gap:.3rem; }
 .org-condensed span { display:block; width:max-content; min-width:0; max-width:100%; white-space:nowrap; text-align:center; transform-origin:center; }
 .org-info { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.65rem; margin:1rem 0; }
