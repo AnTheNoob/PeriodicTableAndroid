@@ -75,7 +75,7 @@ test('expanded and skeletal renderers support representative C9 and positional s
 test('recent condensed formulas are compact while graph data and IUPAC names stay correct',()=>{
   const expected=[['1-Heptene','hept-1-ene','CH2=CH(CH2)4CH3'],['1-Heptyne','hept-1-yne','HC\u2261C(CH2)4CH3'],['3-Pentanol','pentan-3-ol','CH3CH2CH(OH)CH2CH3'],['2-Octanone','octan-2-one','CH3CO(CH2)5CH3'],['Octanal','octanal','CH3(CH2)6CHO'],['Octanoic Acid','octanoic acid','CH3(CH2)6COOH'],['Propyl Butanoate','propyl butanoate','CH3(CH2)2COO(CH2)2CH3'],['1-PropoxyButane','1-propoxybutane','CH3(CH2)2O(CH2)3CH3'],['1-Octanamine','octan-1-amine','CH3(CH2)7NH2'],['Octanamide','octanamide','CH3(CH2)6CONH2'],['1-Chlorononane','1-chlorononane','CH3(CH2)8Cl']];
   for(const [name,iupac,condensed] of expected){const m=find(name);assert.ok(m,name+' exists');assert.equal(m.iupac,iupac,name+' IUPAC');assert.equal(m.condensed,condensed,name+' condensed');}
-  assert.equal(find('1-Hexene').condensed,'CH\u2082=CH(CH\u2082)\u2083CH\u2083');assert.equal(find('1-Hexyne').condensed,'HC\u2261C(CH\u2082)\u2083CH\u2083');assert.equal(new Set(compounds.map(m=>m.smiles)).size,compounds.length,'no exact duplicate structures');assert.match(subscript(find('1-Heptene').condensed),/CH<sub>2<\/sub>/,'UI applies subscript formatting');assert.ok(compounds.every(m=>/^[A-Z0-9]/.test(m.name)&&Array.isArray(m.aliases)),'display and alias fields are available for each record');assert.match(fs.readFileSync('app/src/main/assets/site/css/organic.css','utf8'),/\.org-condensed span \{[^}]*max-width:100%[^}]*white-space:nowrap/);
+  assert.equal(find('1-Hexene').condensed,'CH2=CH(CH2)3CH3');assert.equal(find('1-Hexyne').condensed,'HC\u2261C(CH2)3CH3');assert.equal(new Set(compounds.map(m=>m.smiles)).size,compounds.length,'no exact duplicate structures');assert.match(subscript(find('1-Heptene').condensed),/CH<sub>2<\/sub>/,'UI applies subscript formatting');assert.ok(compounds.every(m=>/^[A-Z0-9]/.test(m.name)&&Array.isArray(m.aliases)),'display and alias fields are available for each record');assert.match(fs.readFileSync('app/src/main/assets/site/css/organic.css','utf8'),/\.org-condensed span \{[^}]*max-width:100%[^}]*white-space:nowrap/);
 });
 
 test('friendly names, exact IUPAC names, and aliases cover branched unsaturated isomers',()=>{
@@ -91,14 +91,14 @@ test('dark mode is the fresh-install default and explicit saved theme remains au
 
 
 test('condensed formula sizing stays one line and only shrinks when required',()=>{
-  assert.equal(condensedFontSize(140,250,30),30,'short formula keeps normal size');assert.ok(condensedFontSize(420,250,30)<30,'long formula shrinks');assert.equal(condensedFontSize(420,250,30),17.857142857142858);assert.equal(condensedFontSize(900,250,30),14,'readable minimum');
+  assert.equal(condensedFontSize(140,250,30),30,'short formula keeps normal size');assert.ok(condensedFontSize(420,250,30)<30,'long formula shrinks');assert.equal(condensedFontSize(420,250,30),17.857142857142858);assert.equal(condensedFontSize(900,250,30),25/3,'scales below any overflow: no floor that allows clipping');
   const css=fs.readFileSync('app/src/main/assets/site/css/organic.css','utf8');assert.match(css,/\.org-condensed span \{[^}]*white-space:nowrap/);assert.match(css,/\.org-condensed span \{[^}]*max-width:100%/);
 });
 
 test('affected ester, diamine, and aromatic graphs have correct valencies and substitution',()=>{
   const ester=find('Ethyl propanoate');assert.equal(ester.formula,'C5H10O2');assert.equal(ester.smiles,'CCC(=O)OCC');const carbonyl=ester.graph.atoms.findIndex((a,i)=>a.el==='C'&&ester.graph.adj[i].some(([j,o])=>ester.graph.atoms[j].el==='O'&&o===2));assert.deepEqual(Array.from(ester.graph.adj[carbonyl].filter(([j])=>ester.graph.atoms[j].el==='O'),([,o])=>o).sort(),[1,2]);
-  const diamine=find('Propan-1,2-diamine');assert.equal(diamine.formula,'C3H10N2');assert.equal(diamine.graph.atoms.filter(a=>a.el==='N').length,2);assert.equal(diamine.condensed,'H\u2082NCH\u2082CH(NH\u2082)CH\u2083');
-  for(const [name,locants] of [['o-xylene',[1,2]],['m-xylene',[1,3]],['p-xylene',[1,4]]]){const m=find(name),ring=m.graph.atoms.map((a,i)=>a.aromatic?i:-1).filter(i=>i>=0);assert.equal(m.formula,'C8H10');assert.equal(ring.length,6);assert.equal(m.graph.atoms.filter(a=>a.el==='C'&&!a.aromatic).length,2);assert.equal(m.condensed,'C\u2086H\u2084(CH\u2083)\u2082');assert.equal(m.graph.bonds.filter(b=>b[2]===2).length,3);const substituted=ring.filter(i=>m.graph.adj[i].some(([j])=>!m.graph.atoms[j].aromatic)),queue=[[substituted[0],0]],seen=new Set([substituted[0]]);let distance=-1;while(queue.length){const [at,d]=queue.shift();if(at===substituted[1]){distance=d;break}for(const [j] of m.graph.adj[at])if(ring.includes(j)&&!seen.has(j)){seen.add(j);queue.push([j,d+1])}}assert.equal(distance,locants[1]===2?1:locants[1]===3?2:3,name+' substitution spacing');}
+  const diamine=find('Propan-1,2-diamine');assert.equal(diamine.formula,'C3H10N2');assert.equal(diamine.graph.atoms.filter(a=>a.el==='N').length,2);assert.equal(diamine.condensed,'H2NCH2CH(NH2)CH3');
+  for(const [name,locants] of [['o-xylene',[1,2]],['m-xylene',[1,3]],['p-xylene',[1,4]]]){const m=find(name),ring=m.graph.atoms.map((a,i)=>a.aromatic?i:-1).filter(i=>i>=0);assert.equal(m.formula,'C8H10');assert.equal(ring.length,6);assert.equal(m.graph.atoms.filter(a=>a.el==='C'&&!a.aromatic).length,2);assert.equal(m.condensed,'C6H4(CH3)2');assert.equal(m.graph.bonds.filter(b=>b[2]===2).length,3);const substituted=ring.filter(i=>m.graph.adj[i].some(([j])=>!m.graph.atoms[j].aromatic)),queue=[[substituted[0],0]],seen=new Set([substituted[0]]);let distance=-1;while(queue.length){const [at,d]=queue.shift();if(at===substituted[1]){distance=d;break}for(const [j] of m.graph.adj[at])if(ring.includes(j)&&!seen.has(j)){seen.add(j);queue.push([j,d+1])}}assert.equal(distance,locants[1]===2?1:locants[1]===3?2:3,name+' substitution spacing');}
 });
 
 test('aromatic substituents are laid outward and remain spatially separated',()=>{
@@ -144,7 +144,7 @@ test('search is global, category lists sort by carbon count then IUPAC name',()=
 test('Quantum Numbers stripes all ten global rows without shading merged columns',()=>{
   const css=fs.readFileSync('app/src/main/assets/site/css/quantum-numbers.css','utf8');
   const html=fs.readFileSync('app/src/main/assets/site/quantum-numbers.html','utf8');
-  assert.match(css,/\.quantum-table thead th\s*\{[^}]*background: rgba\(var\(--blockquote-color\), \.06\)/s);
+  assert.match(css,/\.quantum-table thead th\s*\{[^}]*background: var\(--card-bg-color\)/s);
   assert.match(css,/tbody tr:nth-child\(odd\) td:not\(\.quantum-merged\)/);
   assert.match(css,/tbody tr:nth-child\(even\) td:not\(\.quantum-merged\)/);
   assert.doesNotMatch(css,/tbody tr:nth-child\((?:odd|even)\) td:nth-child/);
@@ -159,4 +159,21 @@ test('ordinary alkane backbones zigzag from the molecular graph', () => {
     assert.equal(points.length,expected+1);
     for(let i=1;i<points.length-1;i++) assert.notEqual(points[i][1],points[i+1][1],`${name}: alternating backbone`);
   }
+});
+
+test('condensed and formula data avoid Unicode sub/superscript glyphs that Android WebView renders blank',()=>{
+  const subSup=/[\u2070-\u209F]/;
+  for(const m of compounds){assert.doesNotMatch(m.condensed,subSup,m.name+': condensed');assert.doesNotMatch(m.formula,subSup,m.name+': formula')}
+  const bohr=fs.readFileSync('app/src/main/assets/site/js/bohr-orbit-properties.js','utf8');
+  assert.doesNotMatch(bohr,/× 10[\u2070-\u209F]/,'bohr exponent uses <sup> markup');
+  assert.doesNotMatch(bohr,/[\u2080-\u2089\u208A\u208B\u2091\u2099]/,'bohr formulas use <sub> markup');
+  const props=fs.readFileSync('app/src/main/assets/site/organic-properties.html','utf8');
+  assert.doesNotMatch(props,/[\u2070-\u209F]/,'organic properties tables use <sub>/<sup> markup');
+  const page=fs.readFileSync('app/src/main/assets/site/organic-structures.html','utf8');
+  assert.doesNotMatch(page,/[\u2070-\u209F]/);
+  const css=fs.readFileSync('app/src/main/assets/site/css/organic.css','utf8');
+  assert.match(css,/\.org-stage \{[^}]*min-width:0/,'stage never expands past its card');
+  assert.match(css,/\.org-condensed \{[^}]*min-width:0/);
+  assert.match(source,/fonts\.ready/,'condensed refits after the bundled font finishes loading');
+  assert.match(source,/ResizeObserver\(\(\)=>\{if\(!selected\)return;if\(mode==='condensed'\)\{fitCondensed\(\)\}/,'condensed refits on layout changes');
 });

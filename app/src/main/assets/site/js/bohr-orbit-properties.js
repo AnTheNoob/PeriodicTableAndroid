@@ -63,17 +63,13 @@
     return { valid: true, n: nResult.value, z: zResult.value, defaultedZ: false };
   }
 
-  var SUPERSCRIPT = { "-": "⁻", "+": "⁺", "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹" };
-
   function formatScientific(value) {
     if (!Number.isFinite(value)) return "—";
     if (value === 0) return "0";
     var parts = value.toExponential(3).split("e");
     var mantissa = parts[0].replace(/(\.\d*?[1-9])0+$|\.0+$/, "$1").replace(/\.$/, "");
-    var exponent = String(Number(parts[1])).split("").map(function (character) {
-      return SUPERSCRIPT[character] || character;
-    }).join("");
-    return mantissa.replace("-", "−") + " × 10" + exponent;
+    var exponent = String(Number(parts[1]));
+    return mantissa.replace("-", "−") + " × 10<sup>" + exponent + "</sup>";
   }
 
   function makeCard(title, value, unit, formula, secondary) {
@@ -84,18 +80,18 @@
     heading.textContent = title;
     var result = document.createElement("p");
     result.className = "bohr-result-value";
-    result.textContent = formatScientific(value) + " " + unit;
+    result.innerHTML = formatScientific(value) + " " + unit;
     card.appendChild(heading);
     card.appendChild(result);
     if (secondary) {
       var extra = document.createElement("p");
       extra.className = "bohr-result-secondary";
-      extra.textContent = formatScientific(secondary.value) + " " + secondary.unit;
+      extra.innerHTML = formatScientific(secondary.value) + " " + secondary.unit;
       card.appendChild(extra);
     }
     var formulaText = document.createElement("p");
     formulaText.className = "bohr-formula";
-    formulaText.textContent = formula;
+    formulaText.innerHTML = formula;
     card.appendChild(formulaText);
     return card;
   }
@@ -131,14 +127,14 @@
       try {
         var result = calculate(parsed.n, parsed.z);
         results.replaceChildren(
-          makeCard("Orbit Radius", result.radius, "m", "rₙ = (ε₀h² / πmₑe²) × (n² / Z)"),
-          makeCard("Electron Velocity", result.velocity, "m/s", "vₙ = (e² / 2ε₀h) × (Z / n)"),
-          makeCard("Electron Energy", result.energyJoules, "J", "Eₙ = −(mₑe⁴ / 8ε₀²h²) × (Z² / n²)", {
+          makeCard("Orbit Radius", result.radius, "m", "r<sub>n</sub> = (ε<sub>0</sub>h<sup>2</sup> / πm<sub>e</sub>e<sup>2</sup>) × (n<sup>2</sup> / Z)"),
+          makeCard("Electron Velocity", result.velocity, "m/s", "v<sub>n</sub> = (e<sup>2</sup> / 2ε<sub>0</sub>h) × (Z / n)"),
+          makeCard("Electron Energy", result.energyJoules, "J", "E<sub>n</sub> = −(m<sub>e</sub>e<sup>4</sup> / 8ε<sub>0</sub><sup>2</sup>h<sup>2</sup>) × (Z<sup>2</sup> / n<sup>2</sup>)", {
             value: result.energyElectronVolts,
             unit: "eV"
           }),
-          makeCard("Angular Momentum", result.angularMomentum, "kg·m²/s", "Lₙ = nh / 2π = nℏ"),
-          makeCard("Frequency of Revolution", result.frequency, "Hz", "fₙ = (mₑe⁴ / 4ε₀²h³) × (Z² / n³)")
+          makeCard("Angular Momentum", result.angularMomentum, "kg·m<sup>2</sup>/s", "L<sub>n</sub> = nh / 2π = nℏ"),
+          makeCard("Frequency of Revolution", result.frequency, "Hz", "f<sub>n</sub> = (m<sub>e</sub>e<sup>4</sup> / 4ε<sub>0</sub><sup>2</sup>h<sup>3</sup>) × (Z<sup>2</sup> / n<sup>3</sup>)")
         );
         results.hidden = false;
         usedZ.textContent = parsed.defaultedZ ? "Blank Z defaults to 1; calculated with Z = 1." : "Calculated with Z = " + result.z + ".";
