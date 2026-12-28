@@ -107,5 +107,14 @@
                       "purpose":  "maskable"
                   }
               ],
-    "start_url":  "index.html"
+    "start_url":  "index.html",
+    "screenshots":  [
+                        {
+                            "src":  "images/og-images/en/index.png",
+                            "sizes":  "1200x562",
+                            "type":  "image/png",
+                            "form_factor":  "wide",
+                            "label":  "Interactive periodic table of the elements"
+                        }
+                    ]
 }
