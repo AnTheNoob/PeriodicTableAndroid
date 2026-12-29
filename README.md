@@ -1,10 +1,10 @@
 # Periodic Table for Android
 
-**Version 1.1.0** — an offline chemistry reference and toolkit for Android.
+**Version 1.1.1** — an offline chemistry reference and toolkit for Android.
 
 ## Download
 
-Get **[Periodic-Table-1.1.0.apk](https://github.com/AnTheNoob/PeriodicTableAndroid/releases/latest)** from the latest GitHub release.
+Get **[Periodic-Table-1.1.1.apk](https://github.com/AnTheNoob/PeriodicTableAndroid/releases/latest)** from the latest GitHub release.
 
 ## Features
 
@@ -16,6 +16,10 @@ Get **[Periodic-Table-1.1.0.apk](https://github.com/AnTheNoob/PeriodicTableAndro
 - **Organic Structures**: offline compound search and molecular information, with expanded, condensed, and skeletal representations plus zoom and pan
 - Search, comparison, and light/dark appearance settings
 - Chemistry data, pages, graphics, fonts, and rendering are bundled for offline use
+
+## Android System WebView
+
+Android System WebView is required to run the application. The app uses WebView to display its interface; ensure Android System WebView is installed and enabled on your device. The application continues to work fully offline.
 
 ## Source
 
